@@ -1268,6 +1268,36 @@ body {
   .lr-palette-button {
     bottom: calc(56px + env(safe-area-inset-bottom));
   }
+  .lr-action-row {
+    bottom: calc(94px + env(safe-area-inset-bottom));
+  }
+}
+
+/* "다운로드"/"공유" 버튼. 컬러 팔레트 버튼과 같은 방식(화면 기준 고정, 스크롤
+   레이어 밖)으로 그 바로 위에 한 줄로 둔다. */
+.lr-action-row {
+  position: absolute;
+  left: 50%;
+  bottom: calc(70px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  gap: 20px;
+}
+
+.lr-action-row button {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: #111111;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.lr-action-row button:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 /* "컬러 팔레트 보기"는 새 화면을 그리지 않고, 앱에 이미 있는 "확정한 색 보기"

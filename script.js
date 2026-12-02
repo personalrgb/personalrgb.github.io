@@ -2920,6 +2920,86 @@ letterPaletteButton.addEventListener('click', (e) => {
 });
 letterRevealOverlay.appendChild(letterPaletteButton);
 
+// "다운로드"/"공유" 버튼. html2canvas는 평소 로딩 속도에 영향을 주지 않도록
+// 처음 눌렀을 때만 CDN에서 불러온다(자주 쓰는 기능이 아니라 미리 받아둘 필요가 없다).
+let html2canvasLoadPromise = null;
+function loadHtml2Canvas() {
+  if (window.html2canvas) return Promise.resolve();
+  if (!html2canvasLoadPromise) {
+    html2canvasLoadPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  return html2canvasLoadPromise;
+}
+
+async function downloadLetterImage() {
+  if (currentLetterSeasonIndex === null) return;
+  letterDownloadButton.disabled = true;
+  letterDownloadButton.textContent = '...';
+  try {
+    await loadHtml2Canvas();
+    const canvas = await window.html2canvas(letterPaper, { backgroundColor: '#ffffff', scale: 2 });
+    const link = document.createElement('a');
+    link.download = `personal-rgb-${SEASON16_GROUPS[currentLetterSeasonIndex].name}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch (e) {
+    alert('이미지를 만드는 데 문제가 생겼어요. 잠시 후 다시 시도해주세요.');
+  } finally {
+    letterDownloadButton.disabled = false;
+    letterDownloadButton.textContent = '다운로드';
+  }
+}
+
+// 결제된 상세 내용(스타일링 가이드 등)은 공유하지 않는다 — 공유되는 건 타입
+// 이름(어차피 진단 과정에서 무료로 알 수 있는 정보)과 사이트 링크뿐이다.
+function shareLetterResult() {
+  if (currentLetterSeasonIndex === null) return;
+  const shareData = {
+    title: 'Personal RGB',
+    text: `나의 퍼스널 컬러는 ${SEASON16_GROUPS[currentLetterSeasonIndex].name} 타입! personalrgb.com에서 확인해보세요.`,
+    url: 'https://personalrgb.com/',
+  };
+  if (navigator.share) {
+    navigator.share(shareData).catch(() => {});
+    return;
+  }
+  const text = `${shareData.text} ${shareData.url}`;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(
+      () => alert('링크가 복사되었습니다'),
+      () => alert(shareData.url)
+    );
+  } else {
+    alert(shareData.url);
+  }
+}
+
+const letterActionRow = document.createElement('div');
+letterActionRow.className = 'lr-action-row';
+const letterDownloadButton = document.createElement('button');
+letterDownloadButton.textContent = '다운로드';
+letterDownloadButton.setAttribute('aria-label', '결과지 이미지로 다운로드');
+letterDownloadButton.addEventListener('click', (e) => {
+  e.stopPropagation();
+  downloadLetterImage();
+});
+const letterShareButton = document.createElement('button');
+letterShareButton.textContent = '공유';
+letterShareButton.setAttribute('aria-label', '결과 링크 공유');
+letterShareButton.addEventListener('click', (e) => {
+  e.stopPropagation();
+  shareLetterResult();
+});
+letterActionRow.appendChild(letterDownloadButton);
+letterActionRow.appendChild(letterShareButton);
+letterRevealOverlay.appendChild(letterActionRow);
+
 // "컬러 팔레트 보기"는 새 화면을 그리지 않고, 앱에 이미 있는 색 선택 단계의
 // "확정한 색 보기" 화면(colorOverlay 전체 배경 + paletteBar 3D 스와치 캐러셀 +
 // paletteToneTabs의 Grayish/Muted/High Chroma 탭 + backButton)을 그대로
