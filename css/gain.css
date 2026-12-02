@@ -1237,25 +1237,6 @@ body {
   cursor: pointer;
 }
 
-/* "컬러 팔레트 보기" 버튼. 편지 화면(letterRevealOverlay) 하단 중앙에 화면
-   기준으로 고정돼 있다 — 편지지 스크롤 레이어와 쌓임 순서가 절대 안 꼬이도록,
-   일부러 스크롤되는 영역 밖에 둔 것이다. 데스크탑에서는 End가 우측 상단으로
-   빠지므로 혼자 남아 조금 더 아래로 내려온다. */
-.lr-palette-button {
-  position: absolute;
-  left: 50%;
-  bottom: calc(30px + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  z-index: 10;
-  background: transparent;
-  border: none;
-  padding: 0;
-  color: #111111;
-  font-size: 13px;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-}
-
 @media (max-width: 480px) {
   .lr-end-button {
     position: absolute;
@@ -1265,20 +1246,19 @@ body {
     bottom: calc(28px + env(safe-area-inset-bottom));
     transform: translateX(-50%);
   }
-  .lr-palette-button {
-    bottom: calc(56px + env(safe-area-inset-bottom));
-  }
   .lr-action-row {
-    bottom: calc(94px + env(safe-area-inset-bottom));
+    bottom: calc(56px + env(safe-area-inset-bottom));
   }
 }
 
-/* "다운로드"/"공유" 버튼. 컬러 팔레트 버튼과 같은 방식(화면 기준 고정, 스크롤
-   레이어 밖)으로 그 바로 위에 한 줄로 둔다. */
+/* "다운로드"/"공유"/"컬러 팔레트 보기" 버튼. 편지 화면(letterRevealOverlay)
+   하단 중앙에 화면 기준으로 고정된 한 줄 — 편지지 스크롤 레이어와 쌓임 순서가
+   절대 안 꼬이도록, 일부러 스크롤되는 영역 밖에 둔 것이다. 데스크탑에서는
+   End가 우측 상단으로 빠지므로 혼자 남아 조금 더 아래로 내려온다. */
 .lr-action-row {
   position: absolute;
   left: 50%;
-  bottom: calc(70px + env(safe-area-inset-bottom));
+  bottom: calc(30px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 10;
   display: flex;

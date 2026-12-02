@@ -2911,14 +2911,12 @@ letterRevealOverlay.appendChild(letterEndButton);
 // 편지지와 함께 움직이진 않지만 항상 확실하게 눌린다.
 let currentLetterSeasonIndex = null;
 const letterPaletteButton = document.createElement('button');
-letterPaletteButton.className = 'lr-palette-button';
 letterPaletteButton.textContent = '컬러 팔레트 보기';
 letterPaletteButton.addEventListener('click', (e) => {
   e.stopPropagation();
   if (currentLetterSeasonIndex === null) return;
   enterSeasonPaletteFromLetter(currentLetterSeasonIndex);
 });
-letterRevealOverlay.appendChild(letterPaletteButton);
 
 // "다운로드"/"공유" 버튼. html2canvas는 평소 로딩 속도에 영향을 주지 않도록
 // 처음 눌렀을 때만 CDN에서 불러온다(자주 쓰는 기능이 아니라 미리 받아둘 필요가 없다).
@@ -2998,6 +2996,7 @@ letterShareButton.addEventListener('click', (e) => {
 });
 letterActionRow.appendChild(letterDownloadButton);
 letterActionRow.appendChild(letterShareButton);
+letterActionRow.appendChild(letterPaletteButton);
 letterRevealOverlay.appendChild(letterActionRow);
 
 // "컬러 팔레트 보기"는 새 화면을 그리지 않고, 앱에 이미 있는 색 선택 단계의
