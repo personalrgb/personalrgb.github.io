@@ -1471,6 +1471,25 @@ body {
   transition: opacity 0.25s ease;
 }
 
+/* 공유 버튼으로 링크를 복사했을 때 화면 상단 중앙에 뜨는 안내. */
+.lr-share-toast {
+  position: fixed;
+  top: calc(28px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 7px 14px;
+  background: rgba(23, 20, 18, 0.85);
+  color: #ffffff;
+  font-size: 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  z-index: 1700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
 .site-footer {
   position: fixed;
   left: calc(14px + env(safe-area-inset-left));

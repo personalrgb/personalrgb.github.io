@@ -2958,24 +2958,26 @@ async function downloadLetterImage() {
 // 이름(어차피 진단 과정에서 무료로 알 수 있는 정보)과 사이트 링크뿐이다.
 function shareLetterResult() {
   if (currentLetterSeasonIndex === null) return;
-  const shareData = {
-    title: 'Personal RGB',
-    text: `나의 퍼스널 컬러는 ${SEASON16_GROUPS[currentLetterSeasonIndex].name} 타입! personalrgb.com에서 확인해보세요.`,
-    url: 'https://personalrgb.com/',
-  };
-  if (navigator.share) {
-    navigator.share(shareData).catch(() => {});
-    return;
-  }
-  const text = `${shareData.text} ${shareData.url}`;
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(text).then(
-      () => alert('링크가 복사되었습니다'),
-      () => alert(shareData.url)
-    );
-  } else {
-    alert(shareData.url);
-  }
+  const text = `나의 퍼스널 컬러는 ${SEASON16_GROUPS[currentLetterSeasonIndex].name} 타입! personalrgb.com에서 확인해보세요. https://personalrgb.com/`;
+  navigator.clipboard.writeText(text).then(showLetterShareToast, showLetterShareToast);
+}
+
+// paletteEmptyToast(색을 선택해주세요)와 같은 방식의 재사용 가능한 토스트.
+const letterShareToast = document.createElement('p');
+letterShareToast.className = 'lr-share-toast';
+letterShareToast.textContent = '결과가 복사되었습니다';
+document.body.appendChild(letterShareToast);
+let letterShareToastTimer = null;
+function showLetterShareToast() {
+  letterShareToast.style.transition = 'none';
+  letterShareToast.style.opacity = '0';
+  void letterShareToast.offsetWidth;
+  letterShareToast.style.transition = 'opacity 0.25s ease';
+  letterShareToast.style.opacity = '1';
+  clearTimeout(letterShareToastTimer);
+  letterShareToastTimer = setTimeout(() => {
+    letterShareToast.style.opacity = '0';
+  }, 1600);
 }
 
 const letterActionRow = document.createElement('div');
