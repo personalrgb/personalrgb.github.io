@@ -1262,6 +1262,14 @@ body {
   transform: translateX(-50%);
   z-index: 10;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  /* left:50%만 있고 width가 없으면 "자동 너비" 계산이 왼쪽 절반(여기서는
+     뷰포트의 절반)으로만 좁게 잡혀, 버튼이 4개로 늘어난 뒤 좁은 화면에서
+     글자가 버튼 안에서 줄바꿈되는 문제가 있었다 — 내용 너비를 그대로
+     쓰게 강제한다. */
+  width: max-content;
+  max-width: calc(100vw - 32px);
   gap: 20px;
 }
 
@@ -1272,6 +1280,7 @@ body {
   color: #111111;
   font-size: 13px;
   letter-spacing: 0.02em;
+  white-space: nowrap;
   cursor: pointer;
 }
 

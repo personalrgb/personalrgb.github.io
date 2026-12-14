@@ -2935,13 +2935,17 @@ function loadHtml2Canvas() {
   return html2canvasLoadPromise;
 }
 
+async function getLetterCanvas(scale) {
+  await loadHtml2Canvas();
+  return window.html2canvas(letterPaper, { backgroundColor: '#ffffff', scale });
+}
+
 async function downloadLetterImage() {
   if (currentLetterSeasonIndex === null) return;
   letterDownloadButton.disabled = true;
   letterDownloadButton.textContent = '...';
   try {
-    await loadHtml2Canvas();
-    const canvas = await window.html2canvas(letterPaper, { backgroundColor: '#ffffff', scale: 2 });
+    const canvas = await getLetterCanvas(2);
     const link = document.createElement('a');
     link.download = `personal-rgb-${SEASON16_GROUPS[currentLetterSeasonIndex].name}.png`;
     link.href = canvas.toDataURL('image/png');
@@ -2959,16 +2963,49 @@ async function downloadLetterImage() {
 function shareLetterResult() {
   if (currentLetterSeasonIndex === null) return;
   const text = `나의 퍼스널 컬러는 ${SEASON16_GROUPS[currentLetterSeasonIndex].name} 타입! personalrgb.com에서 확인해보세요. https://personalrgb.com/`;
-  navigator.clipboard.writeText(text).then(showLetterShareToast, showLetterShareToast);
+  const showToast = () => showLetterToast('결과가 복사되었습니다');
+  navigator.clipboard.writeText(text).then(showToast, showToast);
+}
+
+// 결과지 이미지를 이메일로 보낸다(서버: netlify/functions/send-letter-email.js,
+// Resend API 사용). 다운로드와 달리 첨부 용량을 줄이려고 해상도를 낮춰(scale 1)
+// 렌더링한다 — 메일에서 보기엔 충분하고, Netlify 함수 요청 용량 제한에도 안전하다.
+async function emailLetterResult() {
+  if (currentLetterSeasonIndex === null) return;
+  const email = prompt('결과지를 받으실 이메일 주소를 입력해주세요');
+  if (!email || !email.includes('@')) return;
+  letterEmailButton.disabled = true;
+  letterEmailButton.textContent = '...';
+  try {
+    const canvas = await getLetterCanvas(1);
+    const imageBase64 = canvas.toDataURL('image/png').split(',')[1];
+    const res = await fetch('/.netlify/functions/send-letter-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email,
+        seasonName: SEASON16_GROUPS[currentLetterSeasonIndex].name,
+        imageBase64,
+      }),
+    });
+    if (!res.ok) throw new Error('send failed');
+    showLetterToast('메일로 보냈어요');
+  } catch (e) {
+    alert('메일 전송에 실패했어요. 잠시 후 다시 시도해주세요.');
+  } finally {
+    letterEmailButton.disabled = false;
+    letterEmailButton.textContent = '메일로 받기';
+  }
 }
 
 // paletteEmptyToast(색을 선택해주세요)와 같은 방식의 재사용 가능한 토스트.
+// 공유/메일 전송 등 여러 동작이 메시지만 바꿔 같이 쓴다.
 const letterShareToast = document.createElement('p');
 letterShareToast.className = 'lr-share-toast';
-letterShareToast.textContent = '결과가 복사되었습니다';
 document.body.appendChild(letterShareToast);
 let letterShareToastTimer = null;
-function showLetterShareToast() {
+function showLetterToast(message) {
+  letterShareToast.textContent = message;
   letterShareToast.style.transition = 'none';
   letterShareToast.style.opacity = '0';
   void letterShareToast.offsetWidth;
@@ -2996,8 +3033,16 @@ letterShareButton.addEventListener('click', (e) => {
   e.stopPropagation();
   shareLetterResult();
 });
+const letterEmailButton = document.createElement('button');
+letterEmailButton.textContent = '메일로 받기';
+letterEmailButton.setAttribute('aria-label', '결과지 이메일로 받기');
+letterEmailButton.addEventListener('click', (e) => {
+  e.stopPropagation();
+  emailLetterResult();
+});
 letterActionRow.appendChild(letterDownloadButton);
 letterActionRow.appendChild(letterShareButton);
+letterActionRow.appendChild(letterEmailButton);
 letterActionRow.appendChild(letterPaletteButton);
 letterRevealOverlay.appendChild(letterActionRow);
 
