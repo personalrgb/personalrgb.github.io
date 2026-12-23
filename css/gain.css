@@ -1503,44 +1503,28 @@ body {
   position: fixed;
   left: calc(14px + env(safe-area-inset-left));
   bottom: calc(10px + env(safe-area-inset-bottom));
-  z-index: 500;
+  /* 튜토리얼/결제/편지 등 모든 오버레이보다 위에 떠서 항상 보여야 한다
+     (가장 높은 쪽은 이미지 라이트박스(3000) 등 전체화면 일시 연출뿐이라
+     그보다는 낮게 둔다). */
+  z-index: 2500;
   color: #111111;
-  /* 홈 화면 인트로(확대→축소) 동안에는 숨겨뒀다가, 인트로가 끝나는 시점에
-     톤 버튼/튜토리얼 아이콘과 함께 나타난다(script.js). */
-  opacity: 0;
-  pointer-events: none;
-  transition: color 0.4s ease, opacity 0.6s ease;
 }
 
 .site-footer-toggle {
   display: block;
-  background: none;
-  border: none;
   padding: 4px 2px;
   margin: 0;
-  font-family: inherit;
   font-size: 9px;
   letter-spacing: 0.02em;
   color: inherit;
   opacity: 0.5;
-  cursor: pointer;
 }
 
 .site-footer-details {
-  max-height: 0;
-  overflow: hidden;
-  opacity: 0;
-  transform: translateY(4px);
-  transition: max-height 0.3s ease, opacity 0.25s ease, transform 0.3s ease;
   font-size: 9px;
   line-height: 1.7;
   color: inherit;
-}
-
-.site-footer-details.expanded {
-  max-height: 140px;
   opacity: 0.8;
-  transform: translateY(0);
 }
 
 .site-footer .nowrap {
@@ -1552,19 +1536,10 @@ body {
   text-decoration: underline;
 }
 
-/* 모바일에서는 화면 하단 중앙에 "Tutorial" 버튼이 따로 있어서, 펼쳐진 사업자
-   정보가 옆으로 넓게 퍼지면 그 버튼과 겹친다. 폭을 좁혀 왼쪽에만 머물게 하고,
-   대신 줄바꿈으로 세로가 늘어나는 만큼 max-height도 넉넉히 늘려준다. */
+/* 모바일은 화면 폭이 좁으니 사업자 정보도 폭을 좁혀 줄바꿈되게 한다. */
 @media (max-width: 480px) {
   .site-footer-details {
     max-width: 128px;
-  }
-  .site-footer-details.expanded {
-    max-height: 190px;
-  }
-  /* 하단 중앙 "Tutorial" 버튼과 같은 글자 크기로 맞춘다(같은 clamp 식). */
-  .site-footer-toggle {
-    font-size: clamp(8px, 2vw, 13px);
   }
 }
 

@@ -153,25 +153,13 @@ let introSpeed = true;
 // 인트로 동안에는 깊이에 따른 채도/명도 조절을 끄고 원색 그대로 보여준다.
 let introActive = true;
 
-// 인트로(확대→축소) 동안에는 상단 톤 버튼과 겹치지 않도록 숨겨뒀다가,
-// 인트로가 끝나는 시점에 자연스럽게 나타나게 한다.
+// 확대 연출이 끝나면 감속을 시작한다. 홈 화면(톤 버튼·Test 버튼)은 더 이상
+// 쓰지 않으므로 여기서 다시 보여주지 않는다 — 대신 튜토리얼이 처음부터 떠 있다.
 setTimeout(() => {
   scene.classList.remove('intro');
   introSpeed = false;
   introActive = false;
   braking = true;
-  // 결제 완료 후 돌아온 경우에는 이 타이머가 handlePaymentReturn의 비동기 검증과
-  // 경쟁해서, 검증이 먼저 끝나 결과지가 열려도 1.5초 뒤 이 타이머가 홈 UI(특히
-  // 튜토리얼 "Test" 버튼)를 다시 보이게 만들어 End 버튼과 겹쳐 보이는 문제가
-  // 있었다 — 그 경로에서는 아예 건너뛴다.
-  if (!isPaymentReturn) {
-    if (toneButtonsEl) toneButtonsEl.style.opacity = '1';
-    if (tutorialButtonEl) setHomeIconsOpacity('1');
-    if (siteFooterEl) {
-      siteFooterEl.style.opacity = '1';
-      siteFooterEl.style.pointerEvents = 'auto';
-    }
-  }
 }, 1500);
 
 const stage = document.getElementById('stage');
@@ -562,18 +550,8 @@ function setHomeIconsOpacity(value) {
   tutorialButtonEl.style.pointerEvents = value === '1' ? 'auto' : 'none';
 }
 
-// 홈 화면 좌측 하단 "사업자 정보" 토글. 누르면 펼쳐지고 다시 누르면 접힌다.
-// 모바일은 확대 애니메이션만 생략될 뿐, 톤 버튼·튜토리얼 아이콘이 나타나는
-// 1.5초 지연(아래 setTimeout)은 데스크탑과 동일하게 적용되므로, 여기서도
-// 그 시점까지는 숨겨둔다(초기 opacity:0은 CSS에서 처리).
+// 좌측 하단 "사업자 정보"는 화면이 바뀌어도 항상 펼쳐진 채 떠 있다(CSS에서 처리).
 const siteFooterEl = document.getElementById('siteFooter');
-const siteFooterToggle = document.getElementById('siteFooterToggle');
-const siteFooterDetails = document.getElementById('siteFooterDetails');
-if (siteFooterToggle && siteFooterDetails) {
-  siteFooterToggle.addEventListener('click', () => {
-    siteFooterDetails.classList.toggle('expanded');
-  });
-}
 
 // "결제 테스트 페이지" 링크: payment.html로 바로 보내는 대신, 실제 사용자가
 // 밟는 경로와 똑같이 상품 3개가 보이는 결제 카드부터 보여준다(showPaymentScreen
@@ -4306,10 +4284,8 @@ function hideColorOverlay() {
   stageNavStack = [];
   closePaletteGrid();
 
-  // 첫 화면(메인 모빌)으로 돌아왔으니 튜토리얼 아이콘과 상단 계절 탭을 다시 보여준다.
-  setHomeIconsOpacity('1');
-  toneButtonsEl.style.opacity = '1';
-  toneButtonsEl.style.pointerEvents = 'auto';
+  // 홈 화면이 없으므로, 진단을 끝내거나 중단하면 처음(튜토리얼 첫 화면)부터 다시 시작한다.
+  openTutorial();
 }
 
 // "확정한 색" 화면(과 그 안의 웜/쿨 필터) 안에서는 뒤로가기가 화면 전체를 나가지
@@ -5055,6 +5031,12 @@ function closeTutorial() {
   isTutorialOpen = false;
 }
 
+// 홈 화면 없이, 첫 화면을 바로 튜토리얼로 시작한다. 결제 완료 후 돌아온
+// 경우(isPaymentReturn)는 결과지 화면으로 바로 가야 하므로 건너뛴다.
+if (!isPaymentReturn) {
+  openTutorial();
+}
+
 // 현재 회전 중인 카드들 중 정면에 와 있는 색을 그대로 실전 화면의 시작 색으로 쓴다.
 function getFrontCardColor() {
   const normalized = ((rotationOffset % 360) + 360) % 360;
@@ -5089,15 +5071,11 @@ function advanceTutorial() {
   }
 }
 
-// 첫 슬라이드에서 더 뒤로 갈 곳이 없으면 튜토리얼을 종료한다.
+// 첫 슬라이드가 곧 첫 화면이라, 더 뒤로 갈 곳이 없으면 아무 동작도 하지 않는다.
 function rewindTutorial() {
   if (tutorialIndex > TUTORIAL_START_INDEX) {
     tutorialIndex -= 1;
     renderTutorialSlide();
-  } else {
-    closeTutorial();
-    // 튜토리얼을 취소하고 첫 화면으로 돌아왔으니 아이콘을 다시 보여준다.
-    setHomeIconsOpacity('1');
   }
 }
 
@@ -5153,9 +5131,3 @@ tutorialOverlay.addEventListener('touchend', (e) => {
   }
 });
 
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    closeTutorial();
-    setHomeIconsOpacity('1');
-  }
-});
