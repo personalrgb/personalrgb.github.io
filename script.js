@@ -139,16 +139,11 @@ function rhombusTaper(yOffset, limits, seedBase) {
   return 1 - Math.pow(vNorm, curveJitter) * strength;
 }
 
-// 확대→축소는 CSS @keyframes 애니메이션(introZoom)이 담당한다. intro 클래스가 붙어있는
-// 동안 애니메이션이 재생되고, 재생이 끝난 뒤(1.4초) 클래스를 떼면서 마무리한다.
-// 모바일/태블릿(터치 기기)은 200개 개체를 그리는 것만으로도 부담이 커서, 확대 연출(가장 무거운
-// 부분)은 생략하고 바로 제자리 크기로 보여준다 — 최종 모습(정지 상태)은 동일하다.
+// 확대→축소 줌 연출(CSS @keyframes introZoom)은 더 이상 쓰지 않는다 — 처음부터
+// 제자리 크기(정지 상태)로 바로 보여준다.
 const isLikelyMobile =
   (('ontouchstart' in window) || navigator.maxTouchPoints > 0) &&
   Math.min(window.innerWidth, window.innerHeight) <= 1366;
-if (!isLikelyMobile) {
-  scene.classList.add('intro');
-}
 let introSpeed = true;
 // 인트로 동안에는 깊이에 따른 채도/명도 조절을 끄고 원색 그대로 보여준다.
 let introActive = true;
@@ -550,8 +545,16 @@ function setHomeIconsOpacity(value) {
   tutorialButtonEl.style.pointerEvents = value === '1' ? 'auto' : 'none';
 }
 
-// 좌측 하단 "사업자 정보"는 화면이 바뀌어도 항상 펼쳐진 채 떠 있다(CSS에서 처리).
+// 좌측 하단 "사업자 정보" 토글. 누르면 펼쳐지고 다시 누르면 접힌다. 화면이
+// 바뀌어도(튜토리얼/진단/결제/편지 등) 항상 같은 자리에 떠 있다(CSS에서 처리).
 const siteFooterEl = document.getElementById('siteFooter');
+const siteFooterToggle = document.getElementById('siteFooterToggle');
+const siteFooterDetails = document.getElementById('siteFooterDetails');
+if (siteFooterToggle && siteFooterDetails) {
+  siteFooterToggle.addEventListener('click', () => {
+    siteFooterDetails.classList.toggle('expanded');
+  });
+}
 
 // "결제 테스트 페이지" 링크: payment.html로 바로 보내는 대신, 실제 사용자가
 // 밟는 경로와 똑같이 상품 3개가 보이는 결제 카드부터 보여준다(showPaymentScreen
@@ -5006,11 +5009,9 @@ tutorialShortcutEl.innerHTML = getFullscreenShortcut();
 
 const tutorialSlides = Array.from(tutorialOverlay.querySelectorAll('.tutorial-slide'));
 let tutorialIndex = 0;
-// 전체화면 단축키 안내(첫 슬라이드)는 키보드 단축키가 있는 데스크탑에서만 의미가
-// 있으므로, 모바일에서는 이 슬라이드를 건너뛰고 바로 다음 슬라이드부터 시작한다.
-// isLikelyMobile(터치 여부)만으로는 터치가 감지되지 않는 좁은 화면(모바일 확인을
-// 위해 데스크탑 브라우저 창을 좁힐 때 포함)을 놓치므로, 창 폭도 함께 확인한다.
-const TUTORIAL_START_INDEX = (isLikelyMobile || window.innerWidth <= 760) ? 1 : 0;
+// 전체화면 단축키 안내(첫 슬라이드)는 더 이상 보여주지 않고, 모든 기기에서
+// 바로 다음 슬라이드(단계 1 세팅 안내)부터 시작한다.
+const TUTORIAL_START_INDEX = 1;
 
 function renderTutorialSlide() {
   tutorialSlides.forEach((slide, i) => slide.classList.toggle('active', i === tutorialIndex));

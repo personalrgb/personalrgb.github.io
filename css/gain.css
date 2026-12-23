@@ -1512,19 +1512,33 @@ body {
 
 .site-footer-toggle {
   display: block;
+  background: none;
+  border: none;
   padding: 4px 2px;
   margin: 0;
+  font-family: inherit;
   font-size: 9px;
   letter-spacing: 0.02em;
   color: inherit;
   opacity: 0.5;
+  cursor: pointer;
 }
 
 .site-footer-details {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: max-height 0.3s ease, opacity 0.25s ease, transform 0.3s ease;
   font-size: 9px;
   line-height: 1.7;
   color: inherit;
+}
+
+.site-footer-details.expanded {
+  max-height: 140px;
   opacity: 0.8;
+  transform: translateY(0);
 }
 
 .site-footer .nowrap {
@@ -1536,10 +1550,14 @@ body {
   text-decoration: underline;
 }
 
-/* 모바일은 화면 폭이 좁으니 사업자 정보도 폭을 좁혀 줄바꿈되게 한다. */
+/* 모바일은 화면 폭이 좁으니 사업자 정보도 폭을 좁혀 줄바꿈되게 하고,
+   대신 줄바꿈으로 늘어나는 세로 길이만큼 max-height도 넉넉히 늘려준다. */
 @media (max-width: 480px) {
   .site-footer-details {
     max-width: 128px;
+  }
+  .site-footer-details.expanded {
+    max-height: 190px;
   }
 }
 
