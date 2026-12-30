@@ -3262,6 +3262,10 @@ stageHintEnvelope.addEventListener('click', (e) => {
 
 // 결제가 서버에서 검증된 뒤에만 호출된다 — 편지가 삐져나온 확대 화면을 연다.
 function openLetterAfterPayment() {
+  // 홈 화면의 "결제하기" 지름길로 들어온 경우(정상 진단을 거치지 않아
+  // enterPracticeMode가 호출되지 않았을 수 있다) 튜토리얼 배경 순환이 아직
+  // 돌고 있을 수 있으므로, 실제 진단 결과 색 구름을 덮어쓰지 않도록 멈춘다.
+  stopAmbientBackdrop();
   loadLetterRevealImagesOnce();
   stageHintOverlay.style.opacity = '0';
   stageHintOverlay.style.pointerEvents = 'none';
@@ -5017,6 +5021,37 @@ function renderTutorialSlide() {
   tutorialSlides.forEach((slide, i) => slide.classList.toggle('active', i === tutorialIndex));
 }
 
+// 튜토리얼이 떠 있는 동안의 배경: 종합 단계에서 쓰는 색 구름 배경
+// (renderSynthesisBackdrop)을 그대로 재사용해, 16타입을 순서대로 한 번에
+// 하나씩 보여주다가 일정 시간마다 다음 타입으로 자연스럽게 바뀐다.
+// 실전 진단(enterPracticeMode)에 들어가면 멈추고 원래 모빌을 보여준다.
+const AMBIENT_BACKDROP_INTERVAL_MS = 7000;
+const AMBIENT_BACKDROP_FADE_MS = 500;
+let ambientBackdropIndex = 0;
+let ambientBackdropTimer = null;
+
+function startAmbientBackdrop() {
+  clearInterval(ambientBackdropTimer);
+  scene.style.opacity = '0';
+  renderSynthesisBackdrop(ambientBackdropIndex);
+  synthesisBackdrop.style.opacity = '1';
+  ambientBackdropTimer = setInterval(() => {
+    synthesisBackdrop.style.opacity = '0';
+    setTimeout(() => {
+      ambientBackdropIndex = (ambientBackdropIndex + 1) % SEASON16_GROUPS.length;
+      renderSynthesisBackdrop(ambientBackdropIndex);
+      synthesisBackdrop.style.opacity = '1';
+    }, AMBIENT_BACKDROP_FADE_MS);
+  }, AMBIENT_BACKDROP_INTERVAL_MS);
+}
+
+function stopAmbientBackdrop() {
+  clearInterval(ambientBackdropTimer);
+  ambientBackdropTimer = null;
+  synthesisBackdrop.style.opacity = '0';
+  scene.style.opacity = '';
+}
+
 function openTutorial() {
   tutorialIndex = TUTORIAL_START_INDEX;
   renderTutorialSlide();
@@ -5025,6 +5060,7 @@ function openTutorial() {
   // 튜토리얼 아이콘은 첫 화면(메인 모빌)에서만 보여야 하므로, 튜토리얼을 여는
   // 순간부터는 숨긴다(안 그러면 반투명한 오버레이 뒤로 비쳐 보인다).
   setHomeIconsOpacity('0');
+  startAmbientBackdrop();
 }
 
 function closeTutorial() {
@@ -5052,6 +5088,7 @@ function getFrontCardColor() {
 // 시작되게 한다. (예전에는 이 안내를 건너뛰고 바로 팔레트로 들어가서 단계 2 카드가 절대
 // 보이지 않는 문제가 있었다.)
 function enterPracticeMode() {
+  stopAmbientBackdrop();
   const cx = window.innerWidth / 2;
   const cy = window.innerHeight / 2;
   isPracticeMode = true;
